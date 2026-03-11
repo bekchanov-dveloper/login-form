@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Saver</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    .container {
+        background: white;
+        padding: 30px;
+        width: 500px;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+    }
+
+    input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        color: white;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .save-btn {
+        background: #4e73df;
+    }
+
+    .save-btn:hover {
+        background: #2e59d9;
+    }
+
+    .delete-btn {
+        background: #e74a3b;
+    }
+
+    .delete-btn:hover {
+        background: #c0392b;
+    }
+
+    .show-btn {
+        background: #1cc88a;
+    }
+
+    .show-btn:hover {
+        background: #17a673;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    tr:hover {
+        background: #f8f9fc;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 Ismni Saqlash</h2>
+
+    <div class="input-group">
+        <input type="text" id="textInput" placeholder="Matn yozing...">
+        <button class="save-btn" onclick="saveText()">Saqlash</button>
+    </div>
+
+    <table id="textTable">
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    let texts = JSON.parse(localStorage.getItem("texts")) || [];
+
+    function renderTable() {
+        let tableBody = document.querySelector("#textTable tbody");
+        tableBody.innerHTML = "";
+
+        texts.forEach((text, index) => {
+            let row = tableBody.insertRow();
+            row.insertCell(0).innerText = text;
+
+            let actionsCell = row.insertCell(1);
+            actionsCell.classList.add("actions");
+
+            actionsCell.innerHTML = `
+                <button class="delete-btn" onclick="deleteRow(${index})">Delete</button>
+                <button class="show-btn" onclick="showText(${index})">Show</button>
+            `;
+        });
+    }
+
+    function saveText() {
+        let input = document.getElementById("textInput");
+        let text = input.value.trim();
+
+        if (text === "") {
+            alert("Iltimos, matn kiriting!");
+            return;
+        }
+
+        texts.push(text);
+        localStorage.setItem("texts", JSON.stringify(texts));
+
+        input.value = "";
+        renderTable();
+    }
+
+    function deleteRow(index) {
+        texts.splice(index, 1);
+        localStorage.setItem("texts", JSON.stringify(texts));
+        renderTable();
+    }
+
+    function showText(index) {
+        localStorage.setItem("selectedText", texts[index]);
+        window.location.href = "show.html";
+    }
+
+    renderTable();
+</script>
+
+</body>
+</html>
